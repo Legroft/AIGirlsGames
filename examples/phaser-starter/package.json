@@ -1,0 +1,19 @@
+{
+  "name": "phaser-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build --base ./",
+    "preview": "vite preview --host 127.0.0.1 --strictPort"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

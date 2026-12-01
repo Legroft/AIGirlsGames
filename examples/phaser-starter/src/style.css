@@ -1,0 +1,61 @@
+:root {
+  color-scheme: dark;
+  color: #edfaf7;
+  background: #0b1618;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+}
+
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  margin: 0;
+  place-items: center;
+}
+
+main {
+  box-sizing: border-box;
+  width: min(100%, 56rem);
+  padding: 1.25rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.875rem;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+}
+
+p {
+  color: #b6c9c7;
+  font-size: 0.875rem;
+}
+
+kbd {
+  font-family: inherit;
+  font-weight: 650;
+}
+
+#game {
+  aspect-ratio: 8 / 5;
+  max-height: 75dvh;
+  overflow: hidden;
+  background: #112629;
+  border: 1px solid #365457;
+  border-radius: 0.75rem;
+}
+
+canvas {
+  display: block;
+}

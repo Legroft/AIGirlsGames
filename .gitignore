@@ -1,0 +1,10 @@
+# 本地依赖、缓存和调试文件
+node_modules/
+.npm-cache/
+.work/
+*.local
+*.log
+
+# 构建产物和本地参考资料
+dist/
+/references/

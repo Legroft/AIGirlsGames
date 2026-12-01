@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="calcstation">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111721">
+  <title>疯狂 AI 娘大乱斗</title>
+  <link rel="stylesheet" href="assets/vendor/daisyui.css">
+  <link rel="stylesheet" href="src/style.css">
+  <script defer src="assets/portraits.js"></script>
+  <script defer src="src/arena.js"></script>
+  <script defer src="src/fighters.js"></script>
+  <script defer src="src/render.js"></script>
+  <script defer src="src/main.js"></script>
+</head>
+<body>
+  <main>
+    <section id="game">
+      <section id="menu" class="panel" aria-label="主菜单">
+        <canvas id="title-canvas" width="1200" height="800" aria-hidden="true"></canvas>
+        <div id="menu-content">
+          <h1><span>疯狂 AI 娘</span><strong>大乱斗</strong></h1>
+          <nav id="main-actions" aria-label="选择模式">
+            <button class="btn btn-primary" id="single" type="button" disabled>单人游戏 <span aria-hidden="true">›</span></button>
+            <button class="btn" id="versus" type="button" disabled>本地对战 <span aria-hidden="true">›</span></button>
+            <button class="btn" id="training" type="button" disabled>练习场 <span aria-hidden="true">›</span></button>
+            <button class="btn btn-ghost" id="tutorial" type="button" disabled>实战教程</button>
+            <button class="btn btn-ghost" id="show-help" type="button">操作与配键</button>
+          </nav>
+          <p id="art-error" role="alert" hidden>美术素材加载中断，请刷新页面再试。</p>
+        </div>
+      </section>
+
+      <section id="single-menu" class="panel interior" aria-labelledby="single-heading" hidden>
+        <h2 id="single-heading">单人游戏</h2>
+        <nav class="actions" aria-label="单人模式">
+          <button class="btn btn-primary" id="quick" type="button">快速乱斗</button>
+          <button class="btn" id="duel" type="button">单挑</button>
+          <button class="btn" id="endurance" type="button">耐力赛</button>
+        </nav>
+        <button class="btn btn-ghost" id="single-back" type="button">‹ 主菜单</button>
+      </section>
+
+      <section id="lobby" class="panel interior" aria-labelledby="pick-heading" hidden>
+        <header class="panel-header">
+          <div><button class="btn btn-ghost btn-sm" id="lobby-back" type="button">‹ 返回</button><h2 id="pick-heading">选择斗士</h2></div>
+          <div id="selection-rules">
+            <label>赛制 <select class="select select-sm" id="rule"><option value="stock">命数</option><option value="time">计时</option></select></label>
+            <label>命数 <select class="select select-sm" id="stocks"></select></label>
+            <label>时限 <select class="select select-sm" id="duration"><option value="30">30 秒</option><option value="60">1 分钟</option><option value="120">2 分钟</option><option value="180">3 分钟</option><option value="300" selected>5 分钟</option><option value="600">10 分钟</option><option value="0">不限</option></select></label>
+            <label>道具 <select class="select select-sm" id="item-frequency"></select></label>
+            <label>真人 <select class="select select-sm" id="human-count"><option value="2">两人</option><option value="3">三人</option><option value="4">四人</option></select></label>
+            <label>参战 <select class="select select-sm" id="fighter-count"><option value="4">四人</option><option value="3">三人</option><option value="2">两人</option></select></label>
+            <button class="btn btn-primary" id="stage-next" type="button" disabled>选场地 ›</button>
+          </div>
+        </header>
+        <div id="pick-coins" aria-label="选人席位"></div>
+        <div id="roster" aria-labelledby="pick-heading"></div>
+        <div id="slots" aria-label="参战阵容"></div>
+        <p id="pick-help">拖动席位牌，或先点席位牌再点角色。</p>
+        <span id="selection-status" class="sr-only" aria-live="polite"></span>
+      </section>
+
+      <section id="stage-screen" class="panel interior" aria-labelledby="stage-heading" hidden>
+        <header class="panel-header">
+          <div><button class="btn btn-ghost btn-sm" id="stage-back" type="button">‹ 选人</button><h2 id="stage-heading">太空算力站</h2></div>
+        </header>
+        <div id="stages" aria-label="选择场地"></div>
+        <div class="stage-actions">
+          <button class="btn btn-primary" id="start" type="button">开打！</button>
+        </div>
+      </section>
+
+      <section id="battle" class="panel" aria-label="对战" hidden>
+        <header id="battle-header">
+          <span id="battle-stage"></span>
+          <span id="battle-status" hidden></span>
+          <div>
+            <button class="btn btn-ghost btn-sm" id="mute" type="button" aria-pressed="false">音效</button>
+            <button class="btn btn-ghost btn-sm" id="pause" type="button">暂停</button>
+          </div>
+        </header>
+        <div id="arena-shell">
+          <canvas id="arena" width="1200" height="800" tabindex="0" aria-label="太空算力站对战场地"></canvas>
+          <div id="hud" aria-label="战况"></div>
+          <div id="tutorial-hint" role="status" hidden></div>
+          <div id="match-overlay" hidden>
+            <div>
+              <p id="result-detail"></p>
+              <h2 id="result-title" aria-live="polite"></h2>
+              <div id="result-stats" hidden></div>
+              <div id="overlay-actions">
+                <button class="btn btn-primary" id="resume" type="button">继续</button>
+                <button class="btn btn-primary" id="rematch" type="button" hidden>再战一局</button>
+                <button class="btn" id="return-lobby" type="button">结束对战</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="touch-controls" aria-label="单人触屏操作" hidden></div>
+      </section>
+    </section>
+    <footer>
+      <span>非商业同人原型</span>
+      <span>立绘 <a href="https://www.pixiv.net/artworks/148186519" target="_blank" rel="noopener">ZipZipPipe</a> · DeepSeek 原型 <a href="https://b23.tv/Kn7yvnF" target="_blank" rel="noopener">上善无形</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span>
+    </footer>
+  </main>
+  <dialog class="modal" id="help">
+    <div class="modal-box">
+      <h2>操作说明</h2>
+      <table>
+        <thead><tr><th scope="col">动作</th><th scope="col">1P</th><th scope="col">2P</th><th scope="col">3P</th><th scope="col">4P</th></tr></thead>
+        <tbody id="control-rows"></tbody>
+      </table>
+      <p>上方向与普攻近乎同时按可上挑，与特技同按可使出各自的上特技。地面普攻会随静止、跑动或贴身背摔改变，空中另有空中拳。</p>
+      <p>接近跳跃顶点时可以二段跳。举盾时按左或右可闪避。靠近道具按普攻拾取，再按普攻投出，上＋普攻可向上投。</p>
+      <p><kbd class="kbd">P</kbd> 暂停。2P 默认支持 <kbd class="kbd">,</kbd> <kbd class="kbd">.</kbd> <kbd class="kbd">/</kbd> 作为备用键。</p>
+      <details id="move-guide">
+        <summary>角色原型与特技</summary>
+        <table>
+          <thead><tr><th scope="col">斗士</th><th scope="col">原型</th><th scope="col">特技</th><th scope="col">上＋特技</th></tr></thead>
+          <tbody id="move-rows"></tbody>
+        </table>
+      </details>
+      <form method="dialog" class="modal-action"><button class="btn" id="show-key-settings" type="button">自定义键位</button><button class="btn btn-primary">返回</button></form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button aria-label="关闭操作说明">关闭</button></form>
+  </dialog>
+  <dialog class="modal" id="key-settings">
+    <div class="modal-box">
+      <h2>自定义键位</h2>
+      <label>玩家 <select class="select select-sm" id="keyboard-seat"><option value="0">1P</option><option value="1">2P</option><option value="2">3P</option><option value="3">4P</option></select></label>
+      <div id="key-fields"></div>
+      <form method="dialog" class="modal-action"><button class="btn" id="restore-keys" type="button">恢复默认</button><button class="btn btn-primary">完成</button></form>
+    </div>
+  </dialog>
+</body>
+</html>
