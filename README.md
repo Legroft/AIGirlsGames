@@ -11,16 +11,16 @@
 
 ## 《疯狂 AI 娘大乱斗》
 
-在仓库根目录运行以下 PowerShell 命令。构建后双击 `dist/crazy-ai-brawl/crazy-ai-brawl-retro-2d.html`，进入练习场并选择 DeepSeek 和主控甲板即可查看复古美术。
+在仓库根目录运行以下 PowerShell 命令，构建后双击 `dist/crazy-ai-brawl/crazy-ai-brawl-retro-2d.html` 即可离线试玩。
 
 ```powershell
-.\games\crazy-ai-brawl\scripts\build-offline.ps1 -RetroArt
+.\games\crazy-ai-brawl\scripts\build-offline.ps1
 ```
 
-省略 `-RetroArt` 可构建标准版 `crazy-ai-brawl.html`。开发时可直接打开 `games/crazy-ai-brawl/index.html` 查看标准版。
+开发时可直接打开 `games/crazy-ai-brawl/index.html`。
 
 - `src/` 保存对战逻辑、角色绘制、界面与输入。
-- `assets/` 保存立绘、复古试画、第三方样式与[素材署名](games/crazy-ai-brawl/assets/NOTICE.txt)。
+- `assets/` 保存角色图集、战斗道具、地图背景、第三方样式与[素材署名](games/crazy-ai-brawl/assets/NOTICE.txt)。
 
 ## Phaser 示例
 

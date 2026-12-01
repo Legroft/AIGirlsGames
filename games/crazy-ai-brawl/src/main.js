@@ -57,7 +57,6 @@
   const rosterRows = [];
   const stageRows = [];
   const hudRows = [];
-  const icons = new Map();
   const fighterLookup = new Map(Arena.Fighters.map(fighter=>[fighter.id,fighter]));
 
   let activePanel = Screen.Menu;
@@ -271,10 +270,7 @@
       }
       const picked = element("div","slot-picked");
       if (slot.fighterId) {
-        const image = element("img");
-        image.src = icons.get(slot.fighterId);
-        image.alt = "";
-        picked.append(image,element("strong","",fighterLookup.get(slot.fighterId).name));
+        picked.append(fighterPortrait(slot.fighterId, 80),element("strong","",fighterLookup.get(slot.fighterId).name));
       } else {
         picked.append(element("span","unpicked","待选"));
       }
@@ -284,22 +280,26 @@
     markActiveSlot();
   }
 
+  function fighterPortrait(fighterId, size) {
+    const canvas = element("canvas");
+    canvas.width = canvas.height = size;
+    canvas.setAttribute("aria-hidden", "true");
+    RetroFlashArt.paintPortrait(canvas, fighterId);
+    return canvas;
+  }
+
   function populateRoster() {
     for (const fighter of Arena.Fighters) {
-      icons.set(fighter.id,BrawlerArt.portrait(fighter));
       const tile = element("button","card");
       tile.type = "button";
       tile.dataset.fighter = fighter.id;
       tile.style.setProperty("--fighter",fighter.color);
-      const img = element("img");
-      img.src = StationArt.spriteFor(fighter.id).url;
-      img.alt = "";
-      img.draggable=false;
+      const portrait = fighterPortrait(fighter.id, 192);
       const chips = element("span","coin-stack");
       chips.setAttribute("aria-hidden","true");
       const copy = element("span","card-body");
       copy.append(element("span","card-title",fighter.name),element("small","",fighter.skill+" · ↑ "+fighter.upSkill));
-      tile.append(img,chips,copy);
+      tile.append(portrait,chips,copy);
       tile.addEventListener("click",()=>chooseFighter(fighter.id,activeSlot));
       tile.addEventListener("dragover",event=>{
         if (draggedSlot===null) return;
@@ -471,9 +471,7 @@
       article.style.setProperty("--seat-color",Arena.SeatColors[index]);
       const life=element("span","stocks");
       const meter=element("div","meter");
-      const portrait=element("img");
-      portrait.src=icons.get(model.id);
-      portrait.alt="";
+      const portrait=fighterPortrait(model.id, 128);
       const score=element("b");
       meter.append(portrait,score);
       article.append(life,meter,element("span","seat-label",slotLabel(fighter,index)));
@@ -494,7 +492,7 @@
       const row=hudRows[index];
       if(row.fighterId!==fighter.model.id){
         row.fighterId=fighter.model.id;
-        row.portrait.src=icons.get(row.fighterId);
+        RetroFlashArt.paintPortrait(row.portrait, row.fighterId);
       }
       if (stocks!==row.lastStocks) {
         const unlimited=match.practice||timed;
@@ -805,10 +803,7 @@
   loadKeys();
   updateBindingsTable();
   setupTouch();
-  Promise.all([
-    StationArt.loadPortraits(Arena.Fighters,PortraitSources),
-    globalThis.RetroFlashArt?.preload(),
-  ]).then(()=>{
+  RetroFlashArt.preload().then(()=>{
     StationArt.paintMenu(byId("title-canvas"),Arena.Stages[0]);
     createStages();
     populateRoster();

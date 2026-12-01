@@ -1,9 +1,10 @@
 "use strict";
 
 const StationArt = (() => {
-  const { Width, Height, SeatColors, Effect, Move, Projectile, ItemKind, ItemState, isActive, clamp } = Arena;
+  const { Width, Height, SeatColors, Effect, Move, Projectile, ItemState, isActive, clamp } = Arena;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const sprites = new Map();
+  const Ink = "#18162c";
+  const Cream = "#fff1cb";
   const particles = [];
   let shake = 0;
 
@@ -12,78 +13,6 @@ const StationArt = (() => {
     canvas.width = width;
     canvas.height = height;
     return canvas;
-  }
-
-  // 只把原画上与外边缘连通的浅底抠掉，保留浅色服饰和高光；原始图像数据不改写。
-  async function loadPortraits(fighters, sources) {
-    await Promise.all(fighters.map(async ({ id }) => {
-      const image = new Image();
-      image.src = sources[id];
-      await image.decode();
-      const height = 650;
-      const width = Math.round(image.naturalWidth / image.naturalHeight * height);
-      const canvas = surface(width, height);
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      context.drawImage(image, 0, 0, width, height);
-      const pixels = context.getImageData(0, 0, width, height);
-      const data = pixels.data;
-      const mask = new Uint8Array(width * height);
-      const queue = new Uint32Array(width * height);
-      let head = 0;
-      let end = 0;
-
-      function enqueue(index) {
-        if (mask[index]) return;
-        const start = index * 4;
-        const [red, green, blue] = [data[start], data[start + 1], data[start + 2]];
-        const min = Math.min(red, green, blue);
-        mask[index] = 1;
-        if (min >= 226 && Math.max(red, green, blue) - min <= 18) queue[end++] = index;
-      }
-
-      for (let x = 0; x < width; x++) {
-        enqueue(x);
-        enqueue((height - 1) * width + x);
-      }
-      for (let y = 0; y < height; y++) {
-        enqueue(y * width);
-        enqueue(y * width + width - 1);
-      }
-      while (head < end) {
-        const index = queue[head++];
-        const x = index % width;
-        data[index * 4 + 3] = 0;
-        if (x > 0) enqueue(index - 1);
-        if (x + 1 < width) enqueue(index + 1);
-        if (index >= width) enqueue(index - width);
-        if (index < (height - 1) * width) enqueue(index + width);
-      }
-      context.putImageData(pixels, 0, 0);
-      let left = width;
-      let right = 0;
-      let top = height;
-      let bottom = 0;
-      for (let index = 0; index < mask.length; index++) {
-        if (!data[index * 4 + 3]) continue;
-        const x = index % width;
-        const y = Math.floor(index / width);
-        left = Math.min(left, x);
-        right = Math.max(right, x);
-        top = Math.min(top, y);
-        bottom = Math.max(bottom, y);
-      }
-      const cutout = surface(right - left + 1, bottom - top + 1);
-      cutout.getContext("2d").drawImage(canvas, left, top, cutout.width, cutout.height, 0, 0, cutout.width, cutout.height);
-      sprites.set(id, { canvas: cutout, url: cutout.toDataURL("image/webp", .91) });
-    }));
-  }
-
-
-  function randomStream(seed) {
-    return () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
   }
 
   function polygon(ctx, points, fill, stroke = null, line = 4) {
@@ -107,134 +36,24 @@ const StationArt = (() => {
     ctx.fill();
   }
 
-  function paintSky(canvas, stage) {
-    const ctx = canvas.getContext("2d");
-    if (globalThis.RetroFlashArt?.paintSky(ctx, stage)) return;
-    const random = randomStream(120131);
-    const outer = stage.id === "radiator";
-    const horizon=stage.tone==="amber"?"#59413e":stage.tone==="violet"?"#44375d":outer?"#2c3152":"#2c535d";
-    const gradient = ctx.createLinearGradient(0, 0, 0, Height);
-    gradient.addColorStop(0, "#0d1630");
-    gradient.addColorStop(.69, "#17253a");
-    gradient.addColorStop(1, horizon);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, Width, Height);
-
-    for (let i = 0; i < 76; i++) {
-      const x = random() * Width;
-      const y = random() * Height;
-      const size = 1 + random() * 2.1;
-      const tone = i % 6 === 0 ? "#f1dcb0" : "#738ba5";
-      ctx.fillStyle = tone;
-      ctx.fillRect(x,y,size,size);
-      if (i % 13 === 0) {
-        ctx.fillRect(x - 4, y + .8, 11,1);
-        ctx.fillRect(x + .8,y - 4,1,11);
-      }
-    }
-
-    const planetX = outer ? 324 : 881;
-    const planetY = outer ? 254 : 278;
-    const r = outer ? 169 : 192;
-    circle(ctx, planetX, planetY, r + 6, outer ? "#7686a4" : "#598fa0");
-    circle(ctx, planetX, planetY, r, outer ? "#617094" : "#41697d");
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(planetX, planetY, r, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.translate(planetX,planetY);
-    ctx.rotate(-.26);
-    for (const [i, y] of [-176,-129,-91,-31,29,77,124].entries()) {
-      const c = i % 3 === 0 ? "#293957" : i % 2 === 1 ? "#91a4bc55" : "#d0d7d04a";
-      ctx.beginPath();
-      ctx.moveTo(-r,y-14); ctx.quadraticCurveTo(0,y+32,r,y-32);
-      ctx.lineTo(r,y+5); ctx.quadraticCurveTo(0,y+54,-r,y+5);
-      ctx.closePath(); ctx.fillStyle = c; ctx.fill();
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.translate(planetX,planetY);
-    ctx.rotate(-.225);
-    ctx.strokeStyle = outer ? "#a9b1bd88" : "#abc2c2a1";
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.ellipse(0,0,r*1.64,r*.30,0,-.22,Math.PI+.18);
-    ctx.stroke();
-    ctx.strokeStyle = "#192841a0";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(0,0,r*1.76,r*.36,0,-.17,Math.PI+.18);
-    ctx.stroke();
-    ctx.restore();
-
-    for (let i = 0; i < 13; i++) {
-      const x = i * 103 - 50;
-      const y = Height - 98 - Math.floor(random() * (i % 3 === 0 ? 130 : 81));
-      const w = 31 + Math.floor(random() * 52);
-      polygon(ctx,[[x,y+13],[x+12,y],[x+w,y],[x+w,Height],[x,Height]], i % 3 === 0 ? "#273848" : "#203043");
-      ctx.fillStyle = "#182838";
-      ctx.fillRect(x + 12,y + 17,w - 19,Height);
-      for (let j = y + 27; j < Height - 8; j += 18) {
-        ctx.fillStyle = random() > .24 ? "#607987" : "#b1bd976b";
-        ctx.fillRect(x + 15,j,w * .42,2);
-      }
-    }
+  function spark(ctx, x, y, size, color) {
+    polygon(ctx, [[x,y-size],[x+size*.26,y-size*.26],[x+size,y],
+      [x+size*.26,y+size*.26],[x,y+size],[x-size*.26,y+size*.26],
+      [x-size,y],[x-size*.26,y-size*.26]], color, Ink, 2.4);
   }
 
-  function drawPlatform(ctx, platform, stage, time) {
-    if (globalThis.RetroFlashArt?.paintPlatform(ctx, platform, stage)) return;
-    const { x, y, w, primary } = platform;
-    const edge = "#0f1828";
-    const height = primary ? 95 : 35;
-    const orange = stage.id === "radiator";
-    const body = orange ? "#65515a" : "#384e5e";
-    const accent = orange ? "#f6b97d" : "#95dbc9";
-    polygon(ctx, [[x,y],[x+w,y],[x+w-13,y+height*.56],[x+w-38,y+height],[x+34,y+height],[x+12,y+height*.66]], body,edge,5);
-    polygon(ctx, [[x,y],[x+w,y],[x+w-5,y+16],[x+6,y+16]], "#b8c5ba",edge,4);
-    ctx.fillStyle = "#e2e5cf";
-    ctx.fillRect(x+9,y+3,w-18,3);
-    ctx.fillStyle = "#293c4b";
-    ctx.fillRect(x+14,y+25,w-28,Math.max(5,height-38));
-
-    if (primary) {
-      polygon(ctx,[[x+88,y+height],[x+147,y+height+33],[x+w-110,y+height+33],[x+w-54,y+height]],body,edge,4);
-      for (let i = 0; i < 5; i++) {
-        const ox = x+26+i*(w-52)/5;
-        const bw = (w-52)/5-8;
-        polygon(ctx,[[ox,y+28],[ox+bw,y+28],[ox+bw-4,y+65],[ox+7,y+65]], orange ? "#4a3944" : "#243c48",edge,3);
-        ctx.fillStyle = "#91a29a";
-        for (let j = 0; j < 3; j++) ctx.fillRect(ox+8,y+36+j*8,bw*.54,2);
-        ctx.fillStyle = !reduceMotion && Math.floor(time*2+i)%5 === 0 ? "#f9b76c" : accent;
-        ctx.fillRect(ox+bw-16,y+38,7,5);
-        ctx.fillRect(ox+bw-16,y+50,7,3);
-      }
-      ctx.fillStyle = accent;
-      ctx.fillRect(x+160,y+height+22,w-295,3);
-    } else {
-      ctx.fillStyle = accent;
-      ctx.fillRect(x+15,y+25,w-30,4);
-    }
-    for(let i=0;i<3;i++) {
-      ctx.strokeStyle="#d99b53"; ctx.lineWidth=3;
-      ctx.beginPath();
-      ctx.moveTo(x+14+i*9,y+14);
-      ctx.lineTo(x+19+i*9,y+4);
-      ctx.stroke();
-    }
-  }
-
-  function spriteFor(id) {
-    return sprites.get(id);
-  }
-
-  function drawFighterBody(ctx, fighter, time, scale) {
-    if (!globalThis.RetroFlashArt?.paintFighter(ctx, fighter, time, scale)) {
-      BrawlerArt.draw(ctx, fighter, time, scale);
-    }
+  function impact(ctx, size, color) {
+    const points = Array.from({ length: 16 }, (_, index) => {
+      const angle = index * Math.PI / 8;
+      const radius = index % 2 ? size * .39 : size * (index % 4 ? .69 : 1);
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    });
+    polygon(ctx, points, color, Ink, 4);
+    spark(ctx, 0, 0, size * .36, Cream);
   }
 
   function drawBrawler(ctx, fighter, time, emphasize) {
-    const { x, y, model, guard, grounded, coreTime, index, seat } = fighter;
+    const { x, y, guard, grounded, coreTime, index, seat } = fighter;
     const color = SeatColors[index];
     if (grounded) {
       ctx.save();
@@ -242,22 +61,23 @@ const StationArt = (() => {
       circle(ctx,x,(y+3)/.26,37,"#1218269e");
       ctx.restore();
     }
-    drawFighterBody(ctx, fighter, time, .84);
+    RetroFlashArt.paintFighter(ctx, fighter, time, .84);
     if(fighter.item) drawItem(ctx,{kind:fighter.item,state:ItemState.Ready,x:x+fighter.facing*43,y:y-44},time,.66);
     if (fighter.shock > 0) {
       const drift = Math.sin(time * 32) * 7;
-      BrawlerArt.star(ctx,x+36+drift,y-65,12,"#fce591");
-      BrawlerArt.star(ctx,x-32-drift,y-38,9,"#dfc2ff");
+      spark(ctx,x+36+drift,y-65,12,"#fce591");
+      spark(ctx,x-32-drift,y-38,9,"#dfc2ff");
     }
     if (guard) {
-      circle(ctx,x,y-48,59,color+"42");
+      polygon(ctx,[[x-54,y-76],[x-31,y-103],[x+31,y-103],[x+54,y-76],
+        [x+54,y-20],[x+31,y+6],[x-31,y+6],[x-54,y-20]],color+"48",Ink,4);
       ctx.strokeStyle = color;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(x,y-48,59,-Math.PI/2,-Math.PI/2+Math.PI*2*fighter.guardEnergy);
       ctx.stroke();
     }
-    if (coreTime > 0) BrawlerArt.star(ctx,x+Math.cos(time*4)*47,y-58+Math.sin(time*4)*21,9,"#ffd260");
+    if (coreTime > 0) spark(ctx,x+Math.cos(time*4)*47,y-58+Math.sin(time*4)*21,9,"#ffd260");
     if (emphasize) {
       ctx.textAlign="center";
       ctx.font="900 19px Arcade, system-ui";
@@ -271,53 +91,31 @@ const StationArt = (() => {
 
   function drawCore(ctx, core, time) {
     const y = core.y + Math.sin(time * 5) * 6;
-    polygon(ctx, [[core.x-13,y],[core.x-6,y-13],[core.x+7,y-13],[core.x+14,y],[core.x+7,y+13],[core.x-6,y+13]], "#ffcd60","#302035",3);
-    BrawlerArt.star(ctx,core.x,y,9,"#fff7b4");
+    RetroFlashArt.paintProp(ctx, Move.Core, core.x, y);
+    if (!reduceMotion) spark(ctx, core.x+19, y-15, 5+Math.sin(time*10)*2, Cream);
   }
 
   function drawShot(ctx, shot) {
-    const color = shot.owner.model.color;
     const direction = Math.sign(shot.vx) || 1;
     ctx.save();
     ctx.translate(shot.x, shot.y);
     switch (shot.kind) {
       case Projectile.Packet:
-      case Projectile.Shard: {
-        const size = shot.kind === Projectile.Shard ? 10 : 15;
+      case Projectile.Shard:
         ctx.rotate(shot.age*12*direction);
-        polygon(ctx,[[-size,-size*.72],[size,-size*.72],[size,size*.72],[-size,size*.72]],color,"#1f2941",3);
-        ctx.fillStyle="#f0f0e4";
-        ctx.fillRect(-size*.66,-size*.30,size*1.23,3);
-        ctx.fillRect(-size*.66,size*.04,size*.70,3);
-        break;
-      }
-      case Projectile.Pulse:
-        ctx.scale(direction,1);
-        polygon(ctx,[[-71,0],[-25,-8],[14,-8],[27,0],[12,8],[-23,8]],color,"#2d2444",3);
-        polygon(ctx,[[-35,0],[14,-4],[19,0],[12,4]],"#fff3da");
+        RetroFlashArt.paintProp(ctx, Projectile.Packet, 0, 0, shot.kind === Projectile.Shard ? .70 : 1);
         break;
       case Projectile.Comet:
-        ctx.rotate(Math.atan2(shot.vy,shot.vx));
-        polygon(ctx,[[-46,0],[-18,-9],[-3,-8],[-3,8],[-18,9]],"#ffca82");
-        polygon(ctx,[[-14,-11],[8,-12],[24,0],[8,12],[-14,11]],color,"#27223d",4);
-        polygon(ctx,[[-7,-5],[9,-6],[17,0],[8,6],[-7,5]],"#fff2d6");
-        break;
-      case Projectile.Quill:
-        ctx.scale(direction,1);
-        polygon(ctx,[[-33,-7],[18,-4],[29,0],[18,5],[-33,7],[-24,0]],"#ffdcaa","#3d2732",3);
-        polygon(ctx,[[-33,0],[-22,-12],[-7,-11],[-17,-2],[-7,9],[-26,11]],color,"#3d2732",2);
-        break;
-      case Projectile.Fan:
-        ctx.scale(direction,1);
-        polygon(ctx,[[-25,-23],[16,-12],[29,0],[15,12],[-25,23],[-7,0]],color,"#243954",3);
-        polygon(ctx,[[-18,-13],[14,0],[-18,13],[-4,0]],"#e9f8dc");
+        ctx.rotate(Math.atan2(shot.vy, shot.vx));
+        RetroFlashArt.paintProp(ctx, shot.kind, -10, 0);
         break;
       case Projectile.Orb:
-        circle(ctx,0,0,23,"#514a9c");
-        circle(ctx,0,0,17,color);
-        circle(ctx,0,0,12,"#ffeed7");
-        BrawlerArt.star(ctx,2,0,17,"#ffe094");
-        BrawlerArt.star(ctx,24*Math.cos(shot.age*13),19*Math.sin(shot.age*13),7,color);
+        RetroFlashArt.paintProp(ctx, shot.kind, 0, 0);
+        spark(ctx, 25*Math.cos(shot.age*13), 18*Math.sin(shot.age*13), 5, Cream);
+        break;
+      default:
+        ctx.scale(direction, 1);
+        RetroFlashArt.paintProp(ctx, shot.kind, shot.kind === Projectile.Pulse ? -22 : 0, 0);
         break;
     }
     ctx.restore();
@@ -364,85 +162,103 @@ const StationArt = (() => {
         ctx.scale(p.direction,1);
         const width = 11 + p.radius*Math.sqrt(age);
         if (p.kind === Effect.Hit || p.kind === Effect.KO || p.kind === Effect.Explode) {
-          BrawlerArt.star(ctx, 0, 0, width*.72, p.color);
-          BrawlerArt.star(ctx, 0, 0, width*.45, "#fff3ca");
-        } else if (p.move===Move.Moonbeam){
-          const length=346;
-          polygon(ctx,[[24,-5],[73,-19],[length,-7],[length+10,0],[length,8],[83,18],[24,5]],"#9dcaf5","#485280",3);
-          polygon(ctx,[[43,0],[length*.84,-5],[length,0],[length*.82,5]],"#fff1df");
-        } else if (Arena.Strike[p.move]?.fist || p.move === Move.BackThrow || p.move === Move.QuillRise) {
-          const x = p.move === Move.Uppercut ? 0 : 27;
-          polygon(ctx, [[x,-width*.50],[x+width*.72,-width*.26],[x+width,0],[x+width*.50,width*.48],[x+width*.62,0]],p.color);
+          impact(ctx, width*.86, p.color);
+        } else if (p.move === Move.Moonbeam) {
+          const length = 346;
+          polygon(ctx, [[24,0],[55,-19],[116,-11],[length,-8],[length+10,0],
+            [length,8],[116,11],[55,19]], "#9dcaf5", Ink, 4);
+          polygon(ctx, [[44,0],[73,-8],[length,0],[73,8]], Cream);
+        } else if (p.move === Move.Arc) {
+          polygon(ctx, [[-width*.72,20],[-width*.36,-width*.52],[0,-width*.08],
+            [width*.31,-width*.71],[width*.73,-width*.40],[width*.28,width*.14],
+            [-width*.08,0],[-width*.42,width*.58]], "#e3aaff", Ink, 4);
+          spark(ctx, width*.22, -width*.20, width*.22, Cream);
+        } else if (Arena.Strike[p.move]?.fist || p.move === Move.BackThrow ||
+                   p.move === Move.QuillRise || p.move === Move.FanRise) {
+          const rising = p.move === Move.Uppercut || Arena.Strike[p.move]?.rise;
+          if (rising) ctx.rotate(-Math.PI*.34);
+          const start = rising ? 0 : 23;
+          polygon(ctx, [[start,-width*.49],[start+width*.67,-width*.33],
+            [start+width,0],[start+width*.41,width*.53],[start+width*.57,width*.10],
+            [start+width*.45,-width*.14]], p.color, Ink, 3.5);
+          spark(ctx, start+width*.73, 0, width*.15, Cream);
+        } else if (p.kind === Effect.Block || p.kind === Effect.Pickup || p.kind === Effect.Drop) {
+          spark(ctx, 0, 0, width*.45, p.color);
+          spark(ctx, -width*.38, -width*.34, width*.16, Cream);
         } else {
-          ctx.strokeStyle = p.color;
           ctx.lineWidth = (1-age)*7+2;
+          ctx.strokeStyle = Ink;
           ctx.beginPath();
-          ctx.ellipse(0,0,width,width*(Arena.Strike[p.move]?.rise ? 1.2 : .64),0,0,Math.PI*2);
+          ctx.ellipse(0,0,width,width*(Arena.Strike[p.move]?.rise ? 1.2 : .59),0,0,Math.PI*2);
+          ctx.stroke();
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth *= .54;
           ctx.stroke();
         }
       } else {
         p.x += p.vx*dt;
         p.y += p.vy*dt;
         ctx.rotate(p.age*12);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(0,0,p.size,p.size);
+        spark(ctx, 0, 0, p.size, p.color);
       }
       ctx.restore();
     }
   }
 
-  function drawItem(ctx,item,time,scale=1){
-    const {x,y,state}=item;
-    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-    if(state===ItemState.Flying) ctx.rotate(time*14);
-    const bomb=item.kind===ItemKind.Bomb;
-    const active=state===ItemState.Armed&&item.age>=1;
-    if(bomb){
-      polygon(ctx,[[-12,-13],[8,-13],[15,-4],[11,11],[-12,10],[-16,0]],"#ffb792","#412d49",3);
-      circle(ctx,2,-1,6,"#fcdf96");
-      ctx.fillStyle="#fad196";ctx.fillRect(-5,-18,9,5);
-    }else{
-      polygon(ctx,[[-17,4],[-10,-11],[10,-11],[17,4],[8,8],[-8,8]],"#9cc7dd","#293754",3);
-      circle(ctx,0,-2,4,active&&Math.floor(time*7)%2?"#ff9b6b":"#dcf2d2");
+  function drawItem(ctx, item, time, scale = 1) {
+    const { x, y, state } = item;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    if (state === ItemState.Flying) ctx.rotate(time*14);
+    RetroFlashArt.paintProp(ctx, item.kind, 0, 0);
+    if (state === ItemState.Armed && item.age >= 1 && (reduceMotion || Math.floor(time*7)%2)) {
+      spark(ctx, 0, -11, 7, "#ff8b68");
     }
-    if(state===ItemState.Ready) polygon(ctx,[[-5,-24],[5,-24],[0,-17]],"#ffdf9e","#382d39",1.8);
+    if (state === ItemState.Ready) polygon(ctx, [[-6,-27],[6,-27],[0,-20]], Cream, Ink, 2.3);
     ctx.restore();
   }
 
-  function drawStageFeatures(ctx,stage,time){
-    for(const wall of stage.walls??[]){
-      polygon(ctx,[[wall.x-10,wall.y],[wall.x+10,wall.y],[wall.x+10,wall.y+wall.h],[wall.x-10,wall.y+wall.h]],"#abb8c6","#242d47",4);
-      ctx.fillStyle="#89dcca";ctx.fillRect(wall.x-3,wall.y+7,6,wall.h-14);
+  function drawStageFeatures(ctx, stage, time) {
+    for (const { x, y, h } of stage.walls ?? []) {
+      polygon(ctx, [[x-10,y],[x+10,y],[x+10,y+h],[x-10,y+h]], "#426478", Ink, 4);
+      ctx.fillStyle = "#ffc56c";
+      for (const offset of [10, h-26]) ctx.fillRect(x-7, y+offset, 14, 16);
+      ctx.fillStyle = "#83cbd9";
+      ctx.fillRect(x-3, y+43, 6, h-86);
     }
-    for(const zone of stage.zones??[]){
-      const phase=Arena.zonePhase(zone,time);
-      const x=zone.x-zone.width/2;
-      const warning=phase>=.59&&phase<.78;
-      const hot=phase>=.78&&phase<.90;
-      ctx.fillStyle=hot?"#ff9d60":warning?"#ffcf69":"#9694a0";
-      ctx.fillRect(x,zone.y-5,zone.width,5);
-      if(warning||hot){
-        ctx.fillStyle=hot?"#ff835a81":"#ffc35534";
-        ctx.fillRect(x,zone.y-(hot?77:48),zone.width,hot?72:43);
+    for (const zone of stage.zones ?? []) {
+      const phase = Arena.zonePhase(zone, time);
+      const x = zone.x-zone.width/2, y = zone.y;
+      const warning = phase >= .59 && phase < .78;
+      const hot = phase >= .78 && phase < .90;
+      const edge = x+zone.width;
+      const color = hot ? "#ff9d60" : warning ? "#ffcf69" : "#9694a0";
+      polygon(ctx, [[x,y-5],[edge,y-5],[edge-3,y+13],[x+3,y+13]], color, Ink, 3);
+      if (warning) spark(ctx, zone.x, y-25, 12, color);
+      if (hot) {
+        polygon(ctx, [[x+3,y-5],[x+18,y-60],[x+37,y-42],[zone.x,y-77],
+          [edge-29,y-42],[edge-15,y-60],[edge-3,y-5]], color, Ink, 4);
+        polygon(ctx, [[x+24,y-5],[zone.x,y-45],[edge-23,y-5]], Cream);
       }
     }
   }
 
   function paintStage(canvas, stage) {
     const layer = surface(Width,Height);
-    paintSky(layer,stage);
     const ctx = layer.getContext("2d");
-    stage.platforms.forEach((platform)=> drawPlatform(ctx,platform,stage,0));
+    RetroFlashArt.paintSky(ctx, stage);
+    stage.platforms.forEach(platform => RetroFlashArt.paintPlatform(ctx, platform, stage));
     drawStageFeatures(ctx,stage,0);
     canvas.getContext("2d").drawImage(layer,0,0,canvas.width,canvas.height);
   }
 
   function paintMenu(canvas, stage) {
-    paintSky(canvas,stage);
     const ctx = canvas.getContext("2d");
-    drawPlatform(ctx,{x:546,y:601,w:654,primary:true},stage,0);
+    RetroFlashArt.paintSky(ctx, stage);
+    RetroFlashArt.paintPlatform(ctx, { x:546, y:601, w:654, primary:true }, stage);
     const picks = [Arena.Fighters[2], Arena.Fighters[0], Arena.Fighters[1]];
-    picks.forEach((model,i)=> drawFighterBody(ctx, {
+    picks.forEach((model,i)=> RetroFlashArt.paintFighter(ctx, {
       x: 676+i*184, y: 599, index:i, grounded:true, vx:i%2 ? 0 : 80, model, facing:i===2 ? -1 : 1,
     }, .61+i*.1, i===1 ? 1.75 : 1.42));
   }
@@ -450,7 +266,7 @@ const StationArt = (() => {
   /** 镜头跟随存活斗士的包围盒，场外选手的方位提示和 HUD 仍处于屏幕空间。 */
   function run(canvas, stage) {
     const sky = surface(Width, Height);
-    paintSky(sky,stage);
+    RetroFlashArt.paintSky(sky.getContext("2d"), stage);
     const ctx = canvas.getContext("2d");
     const camera = { x: Width / 2, y: 388, zoom: 1 };
     return (match, dt) => {
@@ -480,7 +296,7 @@ const StationArt = (() => {
       }
       ctx.translate(dx,dy);
       ctx.scale(camera.zoom,camera.zoom);
-      match.platforms.forEach(platform=>drawPlatform(ctx,platform,stage,time));
+      match.platforms.forEach(platform => RetroFlashArt.paintPlatform(ctx, platform, stage));
       drawStageFeatures(ctx,stage,time);
       if(match.core) drawCore(ctx,match.core,time);
       match.items.forEach(item=>drawItem(ctx,item,time));
@@ -523,5 +339,5 @@ const StationArt = (() => {
     shake = 0;
   }
 
-  return { loadPortraits, paintStage, paintMenu, spriteFor, run, addEffect, clearEffects };
+  return { paintStage, paintMenu, run, addEffect, clearEffects };
 })();

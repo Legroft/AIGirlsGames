@@ -1,9 +1,9 @@
 疯狂 AI 娘大乱斗为非商业同人原型。
 
-DeepSeek、GPT、Claude、Gemini、Kimi、通义千问的人设与立绘：ZipZipPipe《AI娘化》
+DeepSeek、GPT、Claude、Gemini、Kimi、通义千问的人设与参考立绘：ZipZipPipe《AI娘化》
 https://www.pixiv.net/artworks/148186519
-立绘分别取自原帖 p0、p3、p2、p4、p5、p12（页码从 0 开始）。按原帖说明，使用时须署名且仅限非商业用途。
-游戏显示时移除连通的浅色背景并裁切构图。选人界面保留立绘造型，场内角色为按这些人物设定重新绘制的 Q 版。
+参考立绘分别来自原帖 p0、p3、p2、p4、p5、p12（页码从 0 开始）。按原帖说明，使用时须署名且仅限非商业用途。
+游戏角色使用按上述人设重新绘制的复古 Q 版图集，选人界面和战斗 HUD 共用图集里的待机帧。
 
 DeepSeek 娘的鲸鱼娘原型：上善无形
 https://b23.tv/Kn7yvnF
