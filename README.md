@@ -6,7 +6,7 @@
 | --- | --- |
 | [games/crazy-ai-brawl/](games/crazy-ai-brawl/) | 《疯狂 AI 娘大乱斗》2D 游戏、素材与离线打包脚本 |
 | [examples/phaser-starter/](examples/phaser-starter/) | Phaser、TypeScript 和 Vite 开发示例 |
-| `references/` | 本地 SWF 参考资料 |
+| `references/` | 《The Fight for Glorton》SWF 参考文件 |
 | `dist/crazy-ai-brawl/` | 离线试玩 HTML，由构建脚本生成 |
 
 ## 《疯狂 AI 娘大乱斗》
