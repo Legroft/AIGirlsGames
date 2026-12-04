@@ -1,0 +1,111 @@
+{
+  "character": "小星星姐姐",
+  "facing": "left",
+  "origin": "top-left",
+  "model": "MiniMax H3 FL2VA",
+  "staticSprites": {
+    "original": "sprites",
+    "aligned": "sprites/runtime",
+    "parts": {
+      "phase-02": {
+        "cabinet": {
+          "file": "sprites/parts/phase-02-cabinet.png",
+          "offsetX": 64,
+          "offsetY": 28
+        },
+        "pedestal": {
+          "file": "sprites/parts/phase-02-pedestal.png",
+          "offsetX": 308,
+          "offsetY": 960
+        }
+      },
+      "phase-03": {
+        "cabinet": {
+          "file": "sprites/parts/phase-03-cabinet.png",
+          "offsetX": 106,
+          "offsetY": 59
+        },
+        "pedestal": {
+          "file": "sprites/parts/phase-03-pedestal.png",
+          "offsetX": 343,
+          "offsetY": 933
+        },
+        "tv-bottom-right": {
+          "file": "sprites/parts/phase-03-tv-bottom-right.png",
+          "offsetX": 960,
+          "offsetY": 898
+        },
+        "tv-bottom-left": {
+          "file": "sprites/parts/phase-03-tv-bottom-left.png",
+          "offsetX": 64,
+          "offsetY": 912
+        },
+        "tv-top-right": {
+          "file": "sprites/parts/phase-03-tv-top-right.png",
+          "offsetX": 979,
+          "offsetY": 133
+        },
+        "tv-top-left": {
+          "file": "sprites/parts/phase-03-tv-top-left.png",
+          "offsetX": 67,
+          "offsetY": 136
+        }
+      }
+    },
+    "props": "sprites/props"
+  },
+  "cellWidth": 512,
+  "cellHeight": 512,
+  "pivot": [
+    256,
+    465
+  ],
+  "atlasColumns": 8,
+  "atlasRows": 6,
+  "atlasFps": 12,
+  "atlasFrameCount": 45,
+  "videoFps": 24,
+  "videoFrameCount": 90,
+  "animations": [
+    {
+      "id": "01-host-idle",
+      "loop": true,
+      "startPose": "phase-01",
+      "endPose": "phase-01",
+      "video": "animation/01-host-idle.webm",
+      "atlas": "animation/01-host-idle-sheet.png"
+    },
+    {
+      "id": "02-signal-idle",
+      "loop": true,
+      "startPose": "phase-02",
+      "endPose": "phase-02",
+      "video": "animation/02-signal-idle.webm",
+      "atlas": "animation/02-signal-idle-sheet.png"
+    },
+    {
+      "id": "03-overload-idle",
+      "loop": true,
+      "startPose": "phase-03",
+      "endPose": "phase-03",
+      "video": "animation/03-overload-idle.webm",
+      "atlas": "animation/03-overload-idle-sheet.png"
+    },
+    {
+      "id": "12-signal-change",
+      "loop": false,
+      "startPose": "phase-01",
+      "endPose": "phase-02",
+      "video": "animation/12-signal-change.webm",
+      "atlas": "animation/12-signal-change-sheet.png"
+    },
+    {
+      "id": "23-overload-change",
+      "loop": false,
+      "startPose": "phase-02",
+      "endPose": "phase-03",
+      "video": "animation/23-overload-change.webm",
+      "atlas": "animation/23-overload-change-sheet.png"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "dust": {
+    "frames": 6,
+    "columns": 3,
+    "cell": 240,
+    "pivot": [
+      120,
+      208
+    ]
+  },
+  "impact": {
+    "frames": 6,
+    "columns": 3,
+    "cell": 240,
+    "pivot": [
+      120,
+      120
+    ]
+  },
+  "brush": {
+    "frames": 6,
+    "columns": 3,
+    "cell": 240,
+    "pivot": [
+      226,
+      96
+    ]
+  },
+  "paper": {
+    "frames": 6,
+    "columns": 3,
+    "cell": 240,
+    "pivot": [
+      120,
+      120
+    ]
+  }
+}

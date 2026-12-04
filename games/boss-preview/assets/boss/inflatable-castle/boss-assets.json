@@ -1,0 +1,32 @@
+{
+  "name": "堡长",
+  "concept": "concept.png",
+  "scene": "interior.webp",
+  "sourcePrompts": "image-prompts.md",
+  "animation": {
+    "generator": "MiniMax H3 FL2VA",
+    "manifest": "animation/manifest.json",
+    "preview": "animation/h3-performance.mp4",
+    "prompts": "animation/h3-prompts.md"
+  },
+  "spriteRoot": "sprites/",
+  "referenceCanvas": [1280, 720],
+  "commonParts": {
+    "rearBody": { "image": "shell.png", "pivot": [0.5, 1] },
+    "entrance": { "image": "arch.png", "pivot": [0.5, 1] },
+    "sleeve": { "image": "arm.png", "pivot": [0.5, 0], "copies": 2 },
+    "hand": { "image": "hand.png", "pivot": [0.5, 0.75], "copies": 2 },
+    "floor": { "image": "floor.png", "pivot": [0.5, 0] }
+  },
+  "variants": {
+    "last-round": { "face": "face-ready.png", "leftRail": "rail-full.png", "rightTower": "tower-full.png", "slide": "slide-full.png" },
+    "slide-drop": { "face": "face-worried.png", "leftRail": "rail-flat.png", "rightTower": "tower-full.png", "slide": "slide-full.png" },
+    "last-breath": { "face": "face-tired.png", "leftRail": "rail-flat.png", "rightTower": "tower-flat.png", "slide": "slide-flat.png" }
+  },
+  "variantPivots": { "face": [0.5, 0.5], "leftRail": [0, 1], "rightTower": [0.5, 1], "slide": [1, 1] },
+  "damageOrder": [
+    { "transition": "rail-tear", "retained": "入口护栏泄气，入口附近弹床降低" },
+    { "transition": "tower-fold", "retained": "右塔压在滑梯上，高台变成矮坡" }
+  ],
+  "playableRoute": "/castle/"
+}

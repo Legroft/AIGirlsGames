@@ -1,0 +1,375 @@
+{
+  "generator": "MiniMax H3 FL2VA · 本机 ComfyUI",
+  "sourceSize": [
+    640,
+    320
+  ],
+  "worldRegion": [
+    16,
+    108,
+    1264,
+    732
+  ],
+  "faceWorld": [
+    488,
+    234,
+    785,
+    565
+  ],
+  "handWorld": {
+    "width": 138,
+    "height": 153,
+    "ax": 0.5,
+    "ay": 0.52
+  },
+  "clips": {
+    "idle-01": {
+      "full": {
+        "file": "idle-01.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "eee0a2a1-e708-493a-89fd-f1a690c9aa1f",
+      "face": {
+        "file": "idle-01-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "bounce": {
+      "full": {
+        "file": "bounce.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "47e51c6d-e6fa-4552-9c1a-c18032378300",
+      "face": {
+        "file": "bounce-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "rail-tear": {
+      "full": {
+        "file": "rail-tear.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 37
+      },
+      "sourceFrames": 73,
+      "requestedFrames": 57,
+      "fps": 12,
+      "jobId": "c462e874-09b7-4922-b79a-8f809b4c9861",
+      "face": {
+        "file": "rail-tear-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 37
+      }
+    },
+    "idle-02": {
+      "full": {
+        "file": "idle-02.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "588ee4cf-f445-4b2b-92a9-ba3505ee8433",
+      "face": {
+        "file": "idle-02-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "slide-drop": {
+      "full": {
+        "file": "slide-drop.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "dcc536c1-1a47-41a9-9c96-2b88feb56f6f",
+      "face": {
+        "file": "slide-drop-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "tower-fold": {
+      "full": {
+        "file": "tower-fold.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 37
+      },
+      "sourceFrames": 73,
+      "requestedFrames": 57,
+      "fps": 12,
+      "jobId": "c4ed7d96-1fa1-4406-8b6b-befb3e5bfd8f",
+      "face": {
+        "file": "tower-fold-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 37
+      }
+    },
+    "idle-03": {
+      "full": {
+        "file": "idle-03.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 21
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "262ad6ab-5b38-4e7a-bc1e-7281df60993c",
+      "sampledRanges": [
+        [
+          7,
+          28
+        ]
+      ],
+      "face": {
+        "file": "idle-03-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 21
+      }
+    },
+    "rail-sweep": {
+      "full": {
+        "file": "rail-sweep.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "c90b34dd-3bee-43ad-a659-5e1b52c771b2",
+      "face": {
+        "file": "rail-sweep-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "arm-sweep": {
+      "full": {
+        "file": "arm-sweep.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "e3b268ed-1188-4c00-8e0c-5c8916d6585f",
+      "sampledRange": [
+        0,
+        28
+      ],
+      "face": {
+        "file": "arm-sweep-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "last-breath": {
+      "full": {
+        "file": "last-breath.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "ab93835e-2998-442a-9b6d-f114375148d9",
+      "sampledRange": [
+        0,
+        28
+      ],
+      "face": {
+        "file": "last-breath-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    },
+    "last-ripple": {
+      "full": {
+        "file": "last-ripple.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 20
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "ef181f21-f4eb-47a0-aeac-3d31eba55a35",
+      "sampledRanges": [
+        [
+          0,
+          6
+        ],
+        [
+          14,
+          28
+        ]
+      ],
+      "face": {
+        "file": "last-ripple-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 20
+      }
+    },
+    "closing": {
+      "full": {
+        "file": "closing.webp",
+        "cell": [
+          480,
+          240
+        ],
+        "columns": 6,
+        "frames": 37
+      },
+      "sourceFrames": 73,
+      "requestedFrames": 57,
+      "fps": 12,
+      "jobId": "67c337b4-9af1-4ac1-9376-705e0a3c2839",
+      "sampledRanges": [
+        [
+          0,
+          37
+        ]
+      ],
+      "face": {
+        "file": "closing-face.webp",
+        "cell": [
+          160,
+          177
+        ],
+        "columns": 6,
+        "frames": 37
+      }
+    },
+    "hand-flex": {
+      "full": {
+        "file": "hand-flex.webp",
+        "cell": [
+          264,
+          264
+        ],
+        "columns": 6,
+        "frames": 28
+      },
+      "sourceFrames": 56,
+      "requestedFrames": 49,
+      "fps": 12,
+      "jobId": "32360c62-1900-41bc-980a-b27c043913a0",
+      "sampledRanges": [
+        [
+          0,
+          28
+        ]
+      ],
+      "hand": {
+        "file": "hand-flex-part.webp",
+        "cell": [
+          202,
+          224
+        ],
+        "columns": 6,
+        "frames": 28
+      }
+    }
+  }
+}

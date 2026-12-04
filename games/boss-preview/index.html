@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="star-paradise">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131d">
+  <meta name="description" content="星星乐园横版 Boss 调试场">
+  <title>星星乐园 · Boss 调试场</title>
+</head>
+<body>
+  <main id="app-shell">
+    <header id="app-header">
+      <div class="flex items-center gap-3">
+        <span id="app-mark" aria-hidden="true">★</span>
+        <div>
+          <h1>星星乐园</h1>
+          <p>Boss 调试场</p>
+        </div>
+      </div>
+      <span id="boss-name">小星星姐姐</span>
+    </header>
+
+    <section id="game-panel" aria-label="游戏场景">
+      <div id="stage">
+        <canvas id="scene" tabindex="0" aria-label="横版游戏画面。使用 A、D 或方向键移动，空格跳跃。"></canvas>
+        <p id="stage-error" class="alert alert-error" role="alert" hidden></p>
+      </div>
+      <div id="stage-controls">
+        <div id="keyboard-controls" class="flex items-center gap-5">
+          <span class="flex items-center gap-2">
+            <span class="flex items-center gap-1" aria-label="A 或 D"><kbd class="kbd kbd-sm">A</kbd><kbd class="kbd kbd-sm">D</kbd></span>
+            <span>移动</span>
+          </span>
+          <span class="flex items-center gap-2">
+            <kbd class="kbd kbd-sm">空格</kbd>
+            <span>跳跃</span>
+          </span>
+        </div>
+        <div id="touch-controls" aria-label="角色操作">
+          <div class="flex gap-2">
+            <button class="btn btn-sm bg-base-100 border-base-300" type="button" data-move="left">左移</button>
+            <button class="btn btn-sm bg-base-100 border-base-300" type="button" data-move="right">右移</button>
+          </div>
+          <button class="btn btn-sm bg-base-100 border-base-300" type="button" data-move="jump">跳跃</button>
+        </div>
+        <output id="hit-count" aria-live="off">受击 0 次</output>
+      </div>
+    </section>
+
+    <section id="gm-panel" aria-labelledby="gm-heading">
+      <header id="gm-header">
+        <h2 id="gm-heading">GM 工具</h2>
+        <button class="btn btn-ghost btn-sm" type="button" id="reset">重置场景</button>
+      </header>
+      <div id="gm-controls">
+        <div class="gm-field">
+          <label for="phase">Boss 阶段</label>
+          <select id="phase" class="select select-sm w-full"></select>
+        </div>
+        <div class="gm-field">
+          <label for="animation">动画</label>
+          <select id="animation" class="select select-sm w-full"></select>
+        </div>
+        <div class="gm-field">
+          <label for="speed">播放速度</label>
+          <select id="speed" class="select select-sm w-full">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+        <div id="playback-actions">
+          <button class="btn btn-primary btn-sm" type="button" id="play" aria-label="暂停动画" disabled>
+            <span id="play-icon" aria-hidden="true"></span>
+            <span id="play-text">暂停</span>
+          </button>
+          <button class="btn btn-sm border-base-300" type="button" id="replay" aria-label="重播动画" disabled>重播</button>
+        </div>
+      </div>
+      <div id="timeline">
+        <label for="frame" id="timeline-label">动画进度</label>
+        <input id="frame" type="range" min="0" max="44" value="0" step="1" class="range range-primary range-xs w-full" disabled>
+        <output for="frame" id="time" aria-live="off">0.00 / 3.75 秒</output>
+      </div>
+      <p id="animation-status" role="status" hidden></p>
+      <div id="attack-controls">
+        <div class="gm-field">
+          <label for="attack">招式</label>
+          <select id="attack" class="select select-sm w-full"></select>
+        </div>
+        <div id="attack-actions">
+          <button class="btn btn-sm border-base-300" type="button" id="cast">出招</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="stop-attack" disabled>停止招式</button>
+        </div>
+        <label id="auto-attack-label" for="auto-attack">
+          <input id="auto-attack" type="checkbox" class="toggle toggle-primary toggle-sm">
+          自动出招
+        </label>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

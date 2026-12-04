@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="inflatable-castle">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151623">
+  <title>充气城堡 · 堡长</title>
+</head>
+<body>
+  <main class="castle-shell">
+    <header class="castle-heading">
+      <h1>充气城堡</h1>
+      <nav aria-label="演示与设定">
+        <a class="btn btn-ghost btn-sm" id="reel-link" target="_blank" rel="noopener" hidden>H3 动画</a>
+        <a class="btn btn-ghost btn-sm" id="concept-link" target="_blank" rel="noopener">设定图</a>
+        <a class="btn btn-ghost btn-sm" href="../">星星乐园</a>
+      </nav>
+    </header>
+
+    <section class="game" aria-label="堡长关卡">
+      <div class="game-view">
+        <canvas id="game-canvas" tabindex="0" aria-label="堡长战斗画面。A 和 D 移动，空格跳跃，J 拍击。"></canvas>
+        <div class="game-hud">
+          <div class="boss-meter">
+            <div><strong>堡长</strong><span id="phase-name"></span></div>
+            <progress class="progress progress-primary" id="pressure" value="100" max="100" aria-label="堡长气压"></progress>
+          </div>
+          <output id="lives" aria-label="剩余体力"></output>
+        </div>
+        <p class="dialogue" id="dialogue" hidden></p>
+        <p id="result" class="result" role="status" hidden></p>
+      </div>
+      <div class="game-controls">
+        <div class="key-guide" aria-label="键盘操作">
+          <span><kbd class="kbd kbd-sm">A</kbd> <kbd class="kbd kbd-sm">D</kbd> 移动</span>
+          <span><kbd class="kbd kbd-sm">空格</kbd> 跳跃</span>
+          <span><kbd class="kbd kbd-sm">J</kbd> 拍击</span>
+        </div>
+        <span id="weak-hint" class="text-xs opacity-80" hidden>接缝亮起时，靠近拍击</span>
+        <button id="start-fight" class="btn btn-primary btn-sm" type="button" disabled>开始挑战</button>
+      </div>
+      <div class="touch-controls" aria-label="触屏操作">
+        <button class="btn btn-sm" type="button" data-action="left" aria-label="左移">←</button>
+        <button class="btn btn-sm" type="button" data-action="right" aria-label="右移">→</button>
+        <button class="btn btn-sm" type="button" data-action="jump">跳跃</button>
+        <button class="btn btn-sm" type="button" data-action="strike">拍击</button>
+      </div>
+      <p id="load-error" class="alert alert-error" role="alert" hidden></p>
+    </section>
+
+    <details class="workbench" open>
+      <summary>演示控制</summary>
+      <div class="workbench-body">
+        <div class="main-fields">
+          <label for="phase">阶段<select id="phase" class="select select-sm"></select></label>
+          <label for="move">招式<select id="move" class="select select-sm"></select></label>
+          <label for="speed">速度<select id="speed" class="select select-sm">
+            <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select></label>
+        </div>
+        <div class="control-actions">
+          <button id="cast" class="btn btn-sm" type="button" disabled>出招</button>
+          <button id="pause" class="btn btn-ghost btn-sm" type="button" disabled>暂停</button>
+          <button id="replay" class="btn btn-ghost btn-sm" type="button" disabled>重播</button>
+          <label class="auto-control"><input id="auto" class="toggle toggle-sm" type="checkbox">自动出招</label>
+          <button id="reset" class="btn btn-ghost btn-sm" type="button" disabled>重置</button>
+        </div>
+        <div class="timeline">
+          <label for="timeline">招式进度</label>
+          <input id="timeline" class="range range-primary range-xs" type="range" min="0" max="1" step="1" value="0" disabled>
+          <output id="time" for="timeline">0.00 / 0.00 秒</output>
+        </div>
+      </div>
+    </details>
+  </main>
+  <script type="module" src="../src/castle/main.js"></script>
+</body>
+</html>
